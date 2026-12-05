@@ -2083,6 +2083,8 @@ export default {
   /* 매일 1회 IndexNow 자동 제출 (cron 은 wrangler.toml [triggers]) */
   async scheduled(event, env, ctx){ ctx.waitUntil(indexnowPing()); },
   async fetch(request, env, ctx){
+    /* www 는 https 루트 같은 경로·쿼리로 301 (2026-12-06, www DNS 추가 — 작업목록 7-1) */
+    { const __u = new URL(request.url); if (__u.hostname === 'www.classwawa.com') return Response.redirect('https://classwawa.com' + __u.pathname + __u.search, 301); }
     const __blk = blockScraper(request); if(__blk) return __blk;
     try{ return await handle(request, env, ctx); }catch(e){ return new Response("Error: "+e.message+"\n"+e.stack,{status:500}); } }
 };
